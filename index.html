@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeepSearch.ai</title>
+<style>
+:root{color-scheme:dark;--bg:#090d16;--panel:#101827;--line:#202c40;--muted:#8e9bb0;--text:#edf3ff;--accent:#7c8cff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#1c2a4c 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,Segoe UI,Arial}
+.app{min-height:100vh;display:flex}.side{width:250px;border-right:1px solid var(--line);padding:22px 16px;background:#0b111d}.brand{font-size:20px;font-weight:750;letter-spacing:-.7px;margin:4px 8px 30px}.brand span{color:#8e9bff}.new{width:100%;padding:12px 14px;border:1px solid #34415c;background:#172239;color:white;border-radius:12px;text-align:left;font-weight:650;cursor:pointer}.side-note{color:var(--muted);font-size:12px;margin:18px 8px}.main{flex:1;display:flex;flex-direction:column;min-width:0}.top{height:64px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px}.model{color:#cbd5e8;font-size:13px}.pill{font-size:12px;border:1px solid var(--line);padding:6px 10px;border-radius:20px;color:#aebbd0}.content{width:min(850px,calc(100% - 36px));margin:0 auto;flex:1;display:flex;flex-direction:column;padding:9vh 0 26px}.hero{text-align:center;margin:auto 0 32px}.spark{font-size:30px;color:#9ca8ff}.hero h1{font-size:clamp(30px,5vw,46px);letter-spacing:-1.8px;margin:8px 0}.hero p{color:var(--muted);margin:0}.messages{display:flex;flex-direction:column;gap:16px;margin-bottom:18px}.msg{max-width:85%;padding:14px 17px;border:1px solid var(--line);border-radius:16px;background:var(--panel);white-space:pre-wrap}.msg.user{align-self:flex-end;background:#1a2540;border-color:#303f65}.msg.assistant{align-self:flex-start}.composer{border:1px solid #34415b;background:#111a2a;border-radius:18px;padding:12px;box-shadow:0 14px 45px #0005}.composer textarea{width:100%;resize:vertical;min-height:58px;max-height:180px;background:transparent;border:0;outline:0;color:var(--text);font:inherit;padding:7px}.actions{display:flex;align-items:center;justify-content:space-between;padding:4px 2px 0}.hint{font-size:11px;color:#77859b}.send{border:0;background:var(--accent);color:white;padding:9px 17px;border-radius:11px;font-weight:700;cursor:pointer}.send:disabled{opacity:.5;cursor:not-allowed}.notice{margin-top:13px;text-align:center;color:#77859b;font-size:11px}.mobile{display:none}
+@media(max-width:700px){.side{display:none}.top{padding:0 16px}.content{padding-top:7vh}.mobile{display:block}.hero{margin-bottom:24px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side"><div class="brand">DeepSearch<span>.ai</span></div><button class="new" id="newChat">＋ &nbsp; New chat</button><p class="side-note">Your chats stay in this browser tab and are cleared when you refresh.</p></aside>
+<main class="main">
+<header class="top"><div class="model">DeepSearch <span style="color:#8e9bff">AI</span></div><div class="pill">Preview</div></header>
+<section class="content">
+<div class="hero" id="hero"><div class="spark">✳</div><h1>What do you want to explore?</h1><p>Ask a question and start searching for answers.</p></div>
+<div class="messages" id="messages"></div>
+<div class="composer"><textarea id="prompt" placeholder="Ask DeepSearch anything..." aria-label="Your question"></textarea><div class="actions"><span class="hint">Enter to send · Shift + Enter for a new line</span><button class="send" id="send">Send ↗</button></div></div>
+<div class="notice">AI connection powered by Cloudflare Workers AI.</div>
+</section>
+</main>
+</div>
+<script>
+const promptBox=document.getElementById('prompt'),send=document.getElementById('send'),messages=document.getElementById('messages'),hero=document.getElementById('hero');
+function add(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;messages.appendChild(d);return d}
+async function submit(){const q=promptBox.value.trim();if(!q||send.disabled)return;hero.style.display='none';add(q,'user');promptBox.value='';const reply=add('Thinking…','assistant');send.disabled=true;try{const res=await fetch('/.netlify/functions/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:q})});const data=await res.json();if(!res.ok)throw new Error(data.error||'The AI request failed.');reply.textContent=data.reply||'I did not receive a reply. Please try again.';}catch(err){reply.textContent='Could not get an AI response: '+err.message;}finally{send.disabled=false;messages.scrollIntoView({behavior:'smooth',block:'end'});}}
+send.addEventListener('click',submit);promptBox.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit()}});document.getElementById('newChat').addEventListener('click',()=>{messages.innerHTML='';hero.style.display='block';promptBox.value='';promptBox.focus()});
+</script>
+</body></html>
